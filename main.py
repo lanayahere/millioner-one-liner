@@ -65,6 +65,13 @@ def main() -> None:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(LINE)
+    # Verify the write round-trips: the gate reads the file, not the
+    # constant, so a truncated or re-encoded write must fail loudly
+    # here instead of shipping a corrupt entry to the judge.
+    with open(path, "rb") as f:
+        written = f.read()
+    if written.decode("utf-8") != LINE or len(written) != len(LINE.encode("utf-8")):
+        raise ValueError("entry.txt does not round-trip the line")
 
 
 if __name__ == "__main__":
